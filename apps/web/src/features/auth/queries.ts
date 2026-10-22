@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { EDITOR_ROLES, type AuthUser, type LoginInput, type RegisterInput } from '@hmgs/contracts';
 import { ApiError, apiFetch } from '@/lib/api';
 
@@ -47,16 +48,42 @@ function useSignIn(path: '/auth/login' | '/auth/register') {
 export const useLogin = () => useSignIn('/auth/login');
 export const useRegister = () => useSignIn('/auth/register');
 
-export function useLogout() {
+/** Deletes the session cookies via the web app itself (works even if the gateway is down). */
+const clearLocalSession = () => fetch('/session/clear', { method: 'POST' }).catch(() => undefined);
+
+function useLeaveSession() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  return async (redirectTo: string) => {
+    await clearLocalSession();
+    // Drop every cached response: the next user must not see this user's data.
+    queryClient.clear();
+    router.replace(redirectTo);
+    router.refresh();
+  };
+}
+
+export function useLogout() {
+  const leave = useLeaveSession();
   return useMutation({
     mutationFn: () => apiFetch<void>('/auth/logout', { method: 'POST', skipRefresh: true }),
-    onSettled: () => {
-      // Drop every cached response: the next user must not see this user's data.
-      queryClient.clear();
-      router.replace('/login');
-      router.refresh();
-    },
+    onSettled: () => leave('/login'),
   });
+}
+
+/**
+ * On protected pages: if the server says we're not signed in (cookie left over from an
+ * expired or revoked session), clean up and go to the login page instead of showing an
+ * empty shell.
+ */
+export function useRedirectWhenSignedOut() {
+  const { data, isPending, isError } = useQuery(meQuery);
+  const pathname = usePathname();
+  const leave = useLeaveSession();
+  const signedOut = !isPending && !isError && data === null;
+
+  useEffect(() => {
+    if (signedOut) void leave(`/login?next=${encodeURIComponent(pathname)}`);
+    // `leave` is left out on purpose (new function every render); signedOut/pathname are the triggers.
+  }, [signedOut, pathname]);
 }

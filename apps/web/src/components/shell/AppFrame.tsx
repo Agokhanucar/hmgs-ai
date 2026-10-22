@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useCurrentUser } from '@/features/auth/queries';
+import { useCurrentUser, useRedirectWhenSignedOut } from '@/features/auth/queries';
 import { reviewQueueQuery } from '@/features/review/queries';
 import { BottomTabBar } from './BottomTabBar';
 import { ColorSchemeToggle } from './ColorSchemeToggle';
@@ -72,6 +72,7 @@ export function AppFrame({ children, variant }: Props) {
   const pathname = usePathname();
   const [opened, { toggle, close }] = useDisclosure();
   const { isEditor } = useCurrentUser();
+  useRedirectWhenSignedOut();
   // Same query as the review screen: TanStack Query shares the cached result.
   const { data: queue } = useQuery({ ...reviewQueueQuery, enabled: isEditor });
   const draftCount = queue?.items.filter((item) => item.status === 'draft').length ?? 0;

@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpException,
   HttpStatus,
+  Logger,
   Post,
   Req,
   Res,
@@ -37,6 +38,7 @@ import { clearSessionCookies, setSessionCookies } from './session-cookies.js';
 @Controller('auth')
 export class AuthController {
   private readonly secureCookies: boolean;
+  private readonly logger = new Logger(AuthController.name);
 
   constructor(
     private readonly services: ServiceClient,
@@ -100,11 +102,16 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Post('logout')
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
-    const refreshToken = readRefreshCookie(req);
-    if (refreshToken) {
-      await this.services.send(AUTH_PATTERNS.logout, { refreshToken });
-    }
+    // Cookies are cleared first and unconditionally: signing out must work even when
+    // auth-service is down. The refresh token then simply expires on its own.
     clearSessionCookies(res, this.secureCookies);
+    const refreshToken = readRefreshCookie(req);
+    if (!refreshToken) return;
+    try {
+      await this.services.send(AUTH_PATTERNS.logout, { refreshToken });
+    } catch (error) {
+      this.logger.warn(`Could not revoke refresh token: ${String(error)}`);
+    }
   }
 
   @Get('me')
