@@ -110,3 +110,7 @@ libs/contracts         ortak tipler, mesaj pattern'leri, olay şemaları (zod)
 docs/adr               mimari karar kayıtları
 infra/                 docker init betikleri
 ```
+
+## Lisans
+
+Tüm hakları saklıdır. Bu depo özeldir; kod izinsiz kullanılamaz, kopyalanamaz veya dağıtılamaz. Ayrıntılar: [LICENSE](LICENSE).
