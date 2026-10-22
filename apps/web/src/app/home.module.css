@@ -1,0 +1,80 @@
+.hero {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--app-bg);
+  display: flex;
+  align-items: center;
+}
+
+/* Statue sits on the right and fades into the page toward the text. */
+.figure {
+  position: absolute;
+  inset: 0 0 0 auto;
+  /* Close to the photo's own aspect ratio so both the face and the scales stay in frame. */
+  width: min(46%, 640px);
+}
+
+.figure img {
+  object-fit: cover;
+  object-position: 50% 70%;
+}
+
+.figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--app-bg) 0%, transparent 35%),
+    linear-gradient(to top, var(--app-bg) 0%, transparent 12%);
+}
+
+[data-mantine-color-scheme='dark'] .figure img {
+  filter: brightness(0.7) saturate(0.9);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.text {
+  max-width: 34rem;
+}
+
+.credit {
+  position: absolute;
+  z-index: 1;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Phones: the statue becomes a soft background behind the text. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .hero {
+    align-items: flex-end;
+  }
+
+  .figure {
+    width: 100%;
+  }
+
+  .figure img {
+    object-position: 60% 15%;
+  }
+
+  .figure::after {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--app-bg) 70%, transparent) 40%,
+      var(--app-bg) 70%
+    );
+  }
+
+  .content {
+    padding-bottom: 72px;
+  }
+}
