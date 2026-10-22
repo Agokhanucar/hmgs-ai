@@ -11,6 +11,8 @@ const envSchema = z.object({
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
   NATS_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(3_000),
+  // Same value as auth-service; the gateway only verifies tokens, it never issues them.
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -16,11 +16,11 @@ export default function HomePage() {
           maddeyi gösterir, panel zayıf olduğun konuları takip eder.
         </Text>
         <Group gap="sm">
-          <LinkButton href="/dashboard" size="md">
-            Panele git
+          <LinkButton href="/register" size="md">
+            Ücretsiz kayıt ol
           </LinkButton>
-          <LinkButton href="/admin/review" size="md" variant="default">
-            Editör paneli
+          <LinkButton href="/login" size="md" variant="default">
+            Giriş yap
           </LinkButton>
         </Group>
       </Stack>

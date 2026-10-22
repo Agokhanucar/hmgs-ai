@@ -6,9 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { useCurrentUser } from '@/features/auth/queries';
 import { reviewQueueQuery } from '@/features/review/queries';
 import { BottomTabBar } from './BottomTabBar';
 import { ColorSchemeToggle } from './ColorSchemeToggle';
+import { UserMenu } from './UserMenu';
 import { EDITOR_NAV, STUDENT_NAV, isActive, type NavItem } from './nav-items';
 import classes from './shell.module.css';
 
@@ -69,8 +71,9 @@ function NavSection({
 export function AppFrame({ children, variant }: Props) {
   const pathname = usePathname();
   const [opened, { toggle, close }] = useDisclosure();
+  const { isEditor } = useCurrentUser();
   // Same query as the review screen: TanStack Query shares the cached result.
-  const { data: queue } = useQuery(reviewQueueQuery);
+  const { data: queue } = useQuery({ ...reviewQueueQuery, enabled: isEditor });
   const draftCount = queue?.items.filter((item) => item.status === 'draft').length ?? 0;
 
   return (
@@ -100,20 +103,25 @@ export function AppFrame({ children, variant }: Props) {
               </Group>
             </Anchor>
           </Group>
-          <ColorSchemeToggle />
+          <Group gap="xs">
+            <ColorSchemeToggle />
+            <UserMenu />
+          </Group>
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
         <Stack gap="lg">
           <NavSection title="Çalışma" items={STUDENT_NAV} pathname={pathname} onNavigate={close} />
-          <NavSection
-            title="Editör"
-            items={EDITOR_NAV}
-            pathname={pathname}
-            badges={{ '/admin/review': draftCount }}
-            onNavigate={close}
-          />
+          {isEditor && (
+            <NavSection
+              title="Editör"
+              items={EDITOR_NAV}
+              pathname={pathname}
+              badges={{ '/admin/review': draftCount }}
+              onNavigate={close}
+            />
+          )}
         </Stack>
       </AppShell.Navbar>
 

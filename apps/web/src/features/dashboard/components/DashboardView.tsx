@@ -2,6 +2,7 @@
 
 import { Alert, Anchor, Grid, Group, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
+import { useCurrentUser } from '@/features/auth/queries';
 import { dashboardSummaryQuery } from '../queries';
 import { ExamCountdown } from './ExamCountdown';
 import { TodayCard } from './TodayCard';
@@ -11,6 +12,7 @@ import { WeeklySummary } from './WeeklySummary';
 
 export function DashboardView() {
   const { data, isPending, isError } = useQuery(dashboardSummaryQuery);
+  const { user } = useCurrentUser();
 
   if (isError) return <Alert color="red">Panel yüklenemedi. Sayfayı yenileyip tekrar dene.</Alert>;
   if (isPending) {
@@ -29,7 +31,7 @@ export function DashboardView() {
         <Text fz="xs" tt="uppercase" fw={600} c="dimmed" lts="0.08em">
           {data.dateLabel}
         </Text>
-        <Title order={1}>Günaydın, {data.firstName}</Title>
+        <Title order={1}>Merhaba, {user?.displayName.split(' ')[0] ?? data.firstName}</Title>
         <Text c="dimmed">{data.focusMessage}</Text>
       </Stack>
 

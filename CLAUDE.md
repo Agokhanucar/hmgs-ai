@@ -105,6 +105,18 @@ infra/postgres/init/   İlk açılışta çalışan SQL (DB + rol oluşturma)
 - **Frontend:** Veri çekme TanStack Query ile; sunucu durumu için global store kurma. Mantine bileşenlerini tercih et,
   özel stil için CSS Modules. Admin sayfaları `src/app/admin/` altında ve rol kontrolü ile korunur.
 
+## Kimlik doğrulama (ADR-0002)
+
+- Token'ları yalnızca auth-service üretir; gateway global `JwtAuthGuard` ile yerelde doğrular.
+  **Her gateway route'u varsayılan olarak korumalı**; herkese açık olanı `@Public()` ile işaretle,
+  rol gerekiyorsa `@Roles('editor', 'admin')`. Çağıranı `@CurrentUser()` ile al.
+- Tarayıcıda token yok: httpOnly çerezler (`AUTH_COOKIES`). Web'de API çağrıları sadece `apiFetch`
+  (`src/lib/api.ts`) ile; 401'de otomatik yeniler. Kullanıcı bilgisi `useCurrentUser()`.
+- `src/proxy.ts` sadece yönlendirme (UX) yapar, güvenlik sağlamaz; yetki kontrolü gateway'de kalmalı.
+- Servisler NATS hatalarını `rpcError(status, mesaj)` ile atar; gateway `ServiceClient` aynı HTTP koduna çevirir.
+  Gelen her NATS payload'ı servis içinde `parsePayload(schema, data)` ile doğrulanır.
+- Test hesapları: `pnpm db:seed` (`ogrenci@` / `editor@` / `admin@hmgs.local`, şifre `SEED_PASSWORD`).
+
 ## Frontend (apps/web)
 
 - **Tasarım:** Ciddi ve güven veren; ana renk `navy`, vurgu `bordo` (madde numaraları, sınav geri sayımı),

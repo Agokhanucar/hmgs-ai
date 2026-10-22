@@ -14,6 +14,8 @@
     "test": "nx run-many -t test",
     "typecheck": "nx run-many -t typecheck",
     "db:generate": "nx run-many -t prisma:generate",
+    "db:migrate": "nx run-many -t prisma:deploy",
+    "db:seed": "nx run-many -t prisma:seed",
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
     "infra:reset": "docker compose down -v",

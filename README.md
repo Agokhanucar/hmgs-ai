@@ -30,9 +30,25 @@ Get-ChildItem -Path apps,services -Filter .env.example -Recurse -Depth 1 |
 # 3. Altyapı: Postgres (pgvector), Redis, NATS
 pnpm infra:up
 
-# 4. Hepsini geliştirme modunda başlat
+# 4. Veritabanı tabloları ve test hesapları
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+
+# 5. Hepsini geliştirme modunda başlat
 pnpm dev
 ```
+
+http://localhost:3000/login adresinden test hesaplarıyla giriş yapabilirsin (şifre `HmgsTest123`,
+`SEED_PASSWORD` ile değişir):
+
+| Rol     | E-posta              | Görebildikleri                       |
+| ------- | -------------------- | ------------------------------------ |
+| Öğrenci | `ogrenci@hmgs.local` | Panel, soru çözme                    |
+| Editör  | `editor@hmgs.local`  | Öğrenci sayfaları + `/admin` paneli  |
+| Admin   | `admin@hmgs.local`   | Editörle aynı (rol yönetimi sonraya) |
+
+Kimlik doğrulamanın nasıl çalıştığı: [ADR-0002](docs/adr/0002-kimlik-dogrulama.md).
 
 İlk açılışta Postgres, `infra/postgres/init/01-create-databases.sql` ile her servise ayrı bir veritabanı ve
 kullanıcı oluşturur, `hmgs_ai` veritabanına `vector` eklentisini kurar. Bu betik yalnızca volume boşken çalışır;
