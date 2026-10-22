@@ -7,7 +7,7 @@ import type { Env } from './config/env.js';
 import { SERVICE_NAME } from './service.js';
 
 async function bootstrap(): Promise<void> {
-  // Hybrid app: NATS is the real interface, HTTP only exposes /health.
+  // Hybrid app: NATS is the real interface (questions, practice); HTTP only exposes /health.
   const app = await NestFactory.create(AppModule);
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
