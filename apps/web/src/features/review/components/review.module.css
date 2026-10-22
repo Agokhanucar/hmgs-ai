@@ -1,0 +1,41 @@
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.stage + .stage {
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-left: 3px solid transparent;
+  text-align: left;
+  width: 100%;
+
+  &:hover {
+    background: var(--app-surface-2);
+  }
+
+  &[data-active] {
+    background: light-dark(var(--mantine-color-navy-0), var(--mantine-color-dark-5));
+    border-left-color: var(--mantine-primary-color-filled);
+  }
+}
+
+.item + .item {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.aiText {
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  padding: 12px 14px;
+}
+
+.answerKey {
+  background: light-dark(var(--mantine-color-green-0), rgba(64, 192, 87, 0.12));
+  border-radius: var(--mantine-radius-sm);
+}

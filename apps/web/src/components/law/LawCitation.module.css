@@ -1,0 +1,13 @@
+.root {
+  background: var(--app-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quote {
+  margin: 0;
+  font-family: var(--mantine-font-family-headings);
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.6;
+}

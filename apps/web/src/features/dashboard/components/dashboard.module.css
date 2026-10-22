@@ -1,0 +1,16 @@
+.today {
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+.topic + .topic {
+  border-top: 1px solid var(--mantine-color-default-border);
+}

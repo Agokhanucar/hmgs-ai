@@ -105,6 +105,21 @@ infra/postgres/init/   İlk açılışta çalışan SQL (DB + rol oluşturma)
 - **Frontend:** Veri çekme TanStack Query ile; sunucu durumu için global store kurma. Mantine bileşenlerini tercih et,
   özel stil için CSS Modules. Admin sayfaları `src/app/admin/` altında ve rol kontrolü ile korunur.
 
+## Frontend (apps/web)
+
+- **Tasarım:** Ciddi ve güven veren; ana renk `navy`, vurgu `bordo` (madde numaraları, sınav geri sayımı),
+  koyu tema lacivert tonlu `dark` paleti. Fontlar: gövde IBM Plex Sans, başlık Source Serif 4, madde no IBM Plex Mono
+  (`next/font`, `latin-ext` zorunlu). Hepsi [src/theme/theme.ts](apps/web/src/theme/theme.ts). Önce mobil.
+- **URL'ler İngilizce, ekran metinleri Türkçe:** `/dashboard`, `/practice/[subject]`, `/exams`, `/topics`, `/admin/review`.
+  Öğrenci sayfaları `(student)` route group'unda (URL'de görünmez), hepsi `AppFrame` ile sarılı.
+- **Klasörler:** `src/app` sadece rota + metadata (ince sayfalar). Ekranın kendisi `src/features/<özellik>/components/*View.tsx`.
+  Her özellikte `types.ts`, `queries.ts` (TanStack `queryOptions` / mutation hook'ları), `mock.ts` (şimdilik veri kaynağı).
+  Birden fazla özelliğin kullandığı parçalar `src/components/`.
+- **Mock → API:** Backend gelince sadece `mock.ts` içindeki fonksiyonlar gateway çağrısıyla değişir; bileşenler değişmez.
+- **Kaynak gösterme:** Bir açıklama/AI metni gösteren her ekran `LawCitation` ile dayanak maddeyi gösterir.
+  Onay kuyruğunda AI'ın atıf yaptığı madde ≠ getirilen madde ise (`hasSourceMismatch`) onay kapalıdır.
+- **Sunucu/istemci sınırı:** Sunucu bileşeninden Mantine'e `component={Link}` geçilemez; `LinkButton` kullan.
+
 ## Komutlar (kökten)
 
 ```powershell

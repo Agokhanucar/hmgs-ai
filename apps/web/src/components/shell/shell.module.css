@@ -1,0 +1,46 @@
+.main {
+  background: var(--app-bg);
+}
+
+/* Leave room for the fixed bottom tab bar on phones */
+.withTabBar {
+  @media (max-width: $mantine-breakpoint-sm) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.content {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.wide {
+  max-width: 1120px;
+}
+
+.tabBar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 150;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px 8px;
+  font-size: 11px;
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+
+  &[data-active] {
+    color: var(--mantine-primary-color-filled);
+    font-weight: 600;
+  }
+}

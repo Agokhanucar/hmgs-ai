@@ -44,5 +44,6 @@
       "cache": true,
       "inputs": ["default", "{workspaceRoot}/.oxlintrc.json"]
     }
-  }
+  },
+  "analytics": true
 }
