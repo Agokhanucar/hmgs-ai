@@ -31,3 +31,6 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# claude code (personal)
+.claude/settings.local.json
