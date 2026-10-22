@@ -1,0 +1,14 @@
+{
+  "files.exclude": {
+    "**/.nx": true
+  },
+  "search.exclude": {
+    "**/.nx": true,
+    "**/dist": true,
+    "**/.next": true,
+    "**/src/generated": true
+  },
+  "files.watcherExclude": {
+    "**/.nx/**": true
+  }
+}
