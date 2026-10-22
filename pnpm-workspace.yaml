@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - services/*
+  - libs/*
+allowBuilds:
+  '@prisma/engines': true
+  nx: true
+  prisma: true

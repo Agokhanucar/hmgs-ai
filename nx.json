@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "main",
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals"],
+    "production": [
+      "default",
+      "!{projectRoot}/**/*.spec.ts",
+      "!{projectRoot}/test/**/*",
+      "!{projectRoot}/vitest.config.ts",
+      "!{projectRoot}/.env*"
+    ],
+    "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json"]
+  },
+  "targetDefaults": {
+    "prisma:generate": {
+      "cache": true,
+      "inputs": ["{projectRoot}/prisma/**/*", "{projectRoot}/prisma.config.ts"],
+      "outputs": ["{projectRoot}/src/generated"]
+    },
+    "build": {
+      "dependsOn": ["^build", "prisma:generate"],
+      "inputs": ["production", "^production"],
+      "outputs": ["{projectRoot}/dist", "{projectRoot}/.next/**", "!{projectRoot}/.next/cache/**"],
+      "cache": true
+    },
+    "dev": {
+      "dependsOn": ["^build", "prisma:generate"],
+      "continuous": true
+    },
+    "start": {
+      "dependsOn": ["build"],
+      "continuous": true
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "prisma:generate"],
+      "cache": true
+    },
+    "test": {
+      "dependsOn": ["^build", "prisma:generate"],
+      "cache": true
+    },
+    "lint": {
+      "cache": true,
+      "inputs": ["default", "{workspaceRoot}/.oxlintrc.json"]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "nrwl.angular-console",
+    "prisma.prisma",
+    "oxc.oxc-vscode",
+    "esbenp.prettier-vscode"
+  ]
+}

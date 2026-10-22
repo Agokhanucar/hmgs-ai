@@ -1,0 +1,15 @@
+// ai-service owns this database (hmgs_ai). No other service may read or write it.
+// pgvector stores embeddings of law articles (kanun maddeleri) for RAG.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  previewFeatures     = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "hmgs-ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "nx run-many -t dev --parallel=10",
+    "build": "nx run-many -t build",
+    "lint": "nx run-many -t lint",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "db:generate": "nx run-many -t prisma:generate",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "nx": "23.3.0",
+    "oxlint": "^1.89.0",
+    "prettier": "^3.9.10",
+    "typescript": "~6.0.3"
+  }
+}

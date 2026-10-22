@@ -1,0 +1,12 @@
+// auth-service owns this database (hmgs_auth). No other service may read or write it.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
