@@ -1,4 +1,5 @@
 // content-service owns this database (hmgs_content). No other service may read or write it.
+// Users live in auth-service: we only keep their id + display name (no cross-database foreign keys).
 
 generator client {
   provider            = "prisma-client"
@@ -9,4 +10,103 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum QuestionStatus {
+  draft
+  approved
+  published
+  rejected
+}
+
+enum QuestionSource {
+  original
+  ai_generated
+}
+
+enum Difficulty {
+  easy
+  medium
+  hard
+}
+
+/// A branch of law, e.g. Anayasa Hukuku.
+model Subject {
+  id      String  @id @default(uuid()) @db.Uuid
+  slug    String  @unique
+  name    String
+  /// Law the subject is based on, e.g. 'AY' (Anayasa)
+  lawCode String  @map("law_code")
+  order   Int     @default(0)
+  topics  Topic[]
+
+  @@map("subjects")
+}
+
+model Topic {
+  id          String     @id @default(uuid()) @db.Uuid
+  subjectId   String     @map("subject_id") @db.Uuid
+  slug        String
+  name        String
+  articleFrom Int        @map("article_from")
+  articleTo   Int        @map("article_to")
+  order       Int        @default(0)
+  subject     Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  questions   Question[]
+
+  @@unique([subjectId, slug])
+  @@map("topics")
+}
+
+model Question {
+  id              String             @id @default(uuid()) @db.Uuid
+  topicId         String             @map("topic_id") @db.Uuid
+  status          QuestionStatus     @default(draft)
+  source          QuestionSource     @default(original)
+  difficulty      Difficulty         @default(medium)
+  stem            String
+  negativeTerm    String             @default("") @map("negative_term")
+  correctKey      String             @map("correct_key")
+  explanation     String
+  createdById     String             @map("created_by_id") @db.Uuid
+  createdByName   String             @map("created_by_name")
+  approvedById    String?            @map("approved_by_id") @db.Uuid
+  approvedByName  String?            @map("approved_by_name")
+  approvedAt      DateTime?          @map("approved_at")
+  publishedAt     DateTime?          @map("published_at")
+  rejectionReason String?            @map("rejection_reason")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+  topic           Topic              @relation(fields: [topicId], references: [id])
+  options         QuestionOption[]
+  citations       QuestionCitation[]
+
+  @@index([status])
+  @@index([topicId, status])
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         String   @id @default(uuid()) @db.Uuid
+  questionId String   @map("question_id") @db.Uuid
+  key        String
+  text       String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, key])
+  @@map("question_options")
+}
+
+/// The law article an explanation relies on, with the verbatim text the editor quoted.
+model QuestionCitation {
+  id         String   @id @default(uuid()) @db.Uuid
+  questionId String   @map("question_id") @db.Uuid
+  law        String
+  article    Int
+  quote      String
+  order      Int      @default(0)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@map("question_citations")
 }

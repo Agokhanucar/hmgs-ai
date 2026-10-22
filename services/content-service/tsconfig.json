@@ -11,5 +11,5 @@
     "incremental": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src", "test", "prisma.config.ts", "vitest.config.ts"]
+  "include": ["src", "test", "prisma", "prisma.config.ts", "vitest.config.ts"]
 }

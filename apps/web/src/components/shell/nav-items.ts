@@ -4,6 +4,7 @@ import {
   IconClockHour4,
   IconLayoutDashboard,
   IconListCheck,
+  IconPencilPlus,
   IconSparkles,
   IconTable,
   type Icon,
@@ -36,6 +37,7 @@ export const STUDENT_NAV: NavItem[] = [
 // Shown only to editor/admin (see AppFrame).
 export const EDITOR_NAV: NavItem[] = [
   { label: 'Onay kuyruğu', href: '/admin/review', icon: IconListCheck },
+  { label: 'Yeni soru', href: '/admin/questions/new', icon: IconPencilPlus },
   { label: 'AI ile soru üret', href: '/admin/generate', icon: IconSparkles, soon: true },
   { label: 'Konular ve maddeler', href: '/admin/topics', icon: IconTable, soon: true },
 ];

@@ -117,19 +117,32 @@ infra/postgres/init/   İlk açılışta çalışan SQL (DB + rol oluşturma)
   Gelen her NATS payload'ı servis içinde `parsePayload(schema, data)` ile doğrulanır.
 - Test hesapları: `pnpm db:seed` (`ogrenci@` / `editor@` / `admin@hmgs.local`, şifre `SEED_PASSWORD`).
 
+## Sorular (content-service)
+
+- **Sadece özgün sorular.** ÖSYM'nin geçmiş sınav soruları telif nedeniyle sisteme alınmaz; soru uydurulup
+  "ÖSYM sorusu" diye sunulmaz. Şık sayısı HMGS formatına göre **4 (A–D)**: tek kaynak `OPTION_KEYS` (contracts).
+- Kurallar `questionInputSchema`'da (contracts): en az bir dayanak madde (`AY m. N` + aynen alıntı) zorunlu.
+- Akış: `draft → approved → published`, `draft/approved → rejected` (sebep zorunlu); düzenleme soruyu `draft`'a döndürür,
+  yayındaki soru düzenlenemez. **Dört göz:** yazan kişi kendi sorusunu onaylayamaz.
+- Öğrenciye giden soruda (`PracticeQuestionDto`) cevap anahtarı/açıklama yoktur; cevap sunucuda kontrol edilir
+  (`practice/answers`) ve content-service `answer.submitted` olayını yayınlar (progress-service dinleyecek).
+- Kullanıcılar auth-service'te: content-service yazar/onaylayan için sadece id + ad saklar (servisler arası FK yok).
+- Ders/konu yapısı ve örnek sorular: `pnpm db:seed` (content-service seed'i, idempotent).
+
 ## Frontend (apps/web)
 
 - **Tasarım:** Ciddi ve güven veren; ana renk `navy`, vurgu `bordo` (madde numaraları, sınav geri sayımı),
   koyu tema lacivert tonlu `dark` paleti. Fontlar: gövde IBM Plex Sans, başlık Source Serif 4, madde no IBM Plex Mono
   (`next/font`, `latin-ext` zorunlu). Hepsi [src/theme/theme.ts](apps/web/src/theme/theme.ts). Önce mobil.
-- **URL'ler İngilizce, ekran metinleri Türkçe:** `/dashboard`, `/practice/[subject]`, `/exams`, `/topics`, `/admin/review`.
+- **URL'ler İngilizce, ekran metinleri Türkçe:** `/dashboard`, `/practice/[subject]`, `/exams`, `/topics`, `/admin/review`,
+  `/admin/questions/new`, `/admin/questions/[id]/edit`.
   Öğrenci sayfaları `(student)` route group'unda (URL'de görünmez), hepsi `AppFrame` ile sarılı.
 - **Klasörler:** `src/app` sadece rota + metadata (ince sayfalar). Ekranın kendisi `src/features/<özellik>/components/*View.tsx`.
-  Her özellikte `types.ts`, `queries.ts` (TanStack `queryOptions` / mutation hook'ları), `mock.ts` (şimdilik veri kaynağı).
+  Her özellikte `queries.ts` (TanStack `queryOptions` / mutation hook'ları, `apiFetch` ile). Tipler `@hmgs/contracts`'tan.
   Birden fazla özelliğin kullandığı parçalar `src/components/`.
-- **Mock → API:** Backend gelince sadece `mock.ts` içindeki fonksiyonlar gateway çağrısıyla değişir; bileşenler değişmez.
-- **Kaynak gösterme:** Bir açıklama/AI metni gösteren her ekran `LawCitation` ile dayanak maddeyi gösterir.
-  Onay kuyruğunda AI'ın atıf yaptığı madde ≠ getirilen madde ise (`hasSourceMismatch`) onay kapalıdır.
+- **Örnek veri:** Panel (`features/dashboard/mock.ts`) progress-service gelene kadar örnek veriyle çalışıyor;
+  soru çözme ve onay kuyruğu gerçek API'de.
+- **Kaynak gösterme:** Bir açıklama gösteren her ekran `LawCitation` ile dayanak maddeyi gösterir.
 - **Sunucu/istemci sınırı:** Sunucu bileşeninden Mantine'e `component={Link}` geçilemez; `LinkButton` kullan.
 
 ## Komutlar (kökten)

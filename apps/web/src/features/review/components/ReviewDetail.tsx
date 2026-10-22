@@ -1,44 +1,50 @@
-import { Alert, Button, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
-import { IconAlertTriangle, IconCircleCheck } from '@tabler/icons-react';
+'use client';
+
+import { Alert, Button, Group, Modal, Paper, Stack, Text, Textarea, Title } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { IconAlertTriangle, IconUserCheck } from '@tabler/icons-react';
+import type { QuestionDto } from '@hmgs/contracts';
+import { useState } from 'react';
+import { LinkButton } from '@/components/LinkButton';
 import { LawCitation } from '@/components/law/LawCitation';
 import { QuestionStatusBadge } from '@/components/status/QuestionStatusBadge';
+import { useCurrentUser } from '@/features/auth/queries';
+import { DIFFICULTY_LABEL } from '@/features/questions/labels';
+import { QuestionStem } from '@/features/questions/components/QuestionStem';
 import { useReviewAction } from '../queries';
-import { hasSourceMismatch, type ReviewItem } from '../types';
 import classes from './review.module.css';
 
-const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-
-export function ReviewDetail({ item }: { item: ReviewItem }) {
+export function ReviewDetail({ question }: { question: QuestionDto }) {
+  const { user } = useCurrentUser();
   const approve = useReviewAction('approve');
   const publish = useReviewAction('publish');
   const reject = useReviewAction('reject');
-  const fixCitation = useReviewAction('fixCitation');
+  const [rejectOpen, rejectModal] = useDisclosure(false);
+  const [reason, setReason] = useState('');
 
-  const mismatch = hasSourceMismatch(item);
-  const busy = approve.isPending || publish.isPending || reject.isPending || fixCitation.isPending;
+  const isOwn = user?.id === question.createdBy.id;
+  const busy = approve.isPending || publish.isPending || reject.isPending;
 
   return (
     <Paper withBorder p="lg">
       <Stack gap="lg">
         <Group gap="xs" fz="xs" c="dimmed">
-          <QuestionStatusBadge status={item.status} />
-          <Text span ff="monospace" fz="xs">
-            {item.id}
-          </Text>
-          <span>{item.topic}</span>
-          <span>· AI üretimi</span>
+          <QuestionStatusBadge status={question.status} />
+          <span>{question.subject.name}</span>
+          <span>· {question.topic.name}</span>
+          <span>· {DIFFICULTY_LABEL[question.difficulty]}</span>
         </Group>
 
         <Title order={2} fz="lg" fw={500} lh={1.45}>
-          {item.text}
+          <QuestionStem stem={question.stem} negativeTerm={question.negativeTerm} />
         </Title>
 
         <Stack gap={4} component="ol" m={0} p={0} style={{ listStyle: 'none' }}>
-          {item.options.map((option, index) => {
-            const isKey = index === item.answerIndex;
+          {question.options.map((option) => {
+            const isKey = option.key === question.correctKey;
             return (
               <Group
-                key={option}
+                key={option.key}
                 component="li"
                 gap="sm"
                 px="sm"
@@ -47,10 +53,10 @@ export function ReviewDetail({ item }: { item: ReviewItem }) {
                 className={isKey ? classes.answerKey : undefined}
               >
                 <Text fw={600} fz="sm" c={isKey ? 'green' : 'dimmed'} w={16}>
-                  {LETTERS[index]}
+                  {option.key}
                 </Text>
                 <Text fz="sm">
-                  {option}
+                  {option.text}
                   {isKey && ' · cevap anahtarı'}
                 </Text>
               </Group>
@@ -58,78 +64,114 @@ export function ReviewDetail({ item }: { item: ReviewItem }) {
           })}
         </Stack>
 
-        {mismatch ? (
-          <Alert color="yellow" icon={<IconAlertTriangle size={18} />} title="Kaynak uyuşmazlığı">
-            Açıklama m. {item.citedArticle}&apos;e atıf yapıyor, ama dayanak madde m.{' '}
-            {item.citation.article}. Atfı düzeltmeden soru onaylanamaz.
-          </Alert>
-        ) : (
-          <Alert color="green" icon={<IconCircleCheck size={18} />} title="Kaynak doğrulandı">
-            Açıklamadaki atıf ile veritabanından getirilen madde eşleşiyor.
+        <Stack gap={8}>
+          <Text fz="xs" tt="uppercase" fw={600} c="dimmed" lts="0.08em">
+            Açıklama
+          </Text>
+          <Text fz="sm" c="dimmed">
+            {question.explanation}
+          </Text>
+        </Stack>
+
+        <Stack gap={8}>
+          <Text fz="xs" tt="uppercase" fw={600} c="dimmed" lts="0.08em">
+            Dayanak maddeler
+          </Text>
+          {question.citations.map((citation) => (
+            <LawCitation key={`${citation.law}-${citation.article}`} citation={citation} />
+          ))}
+        </Stack>
+
+        {question.status === 'rejected' && question.rejectionReason && (
+          <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Reddetme sebebi">
+            {question.rejectionReason}
           </Alert>
         )}
 
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-          <Stack gap={8}>
-            <Text fz="xs" tt="uppercase" fw={600} c="dimmed" lts="0.08em">
-              AI açıklaması
-            </Text>
-            <Text fz="sm" c="dimmed" className={classes.aiText}>
-              {item.aiExplanation}
-            </Text>
-          </Stack>
-          <Stack gap={8}>
-            <Text fz="xs" tt="uppercase" fw={600} c="dimmed" lts="0.08em">
-              Dayanak madde (veritabanından)
-            </Text>
-            <LawCitation citation={item.citation} />
-          </Stack>
-        </SimpleGrid>
+        {question.status === 'draft' && isOwn && (
+          <Alert color="blue" icon={<IconUserCheck size={18} />}>
+            Bu soruyu sen yazdın. Onayı başka bir editörün vermesi gerekiyor (dört göz ilkesi).
+          </Alert>
+        )}
+
+        {question.status === 'draft' && !isOwn && (
+          <Text fz="xs" c="dimmed">
+            Onaylamadan önce kontrol et: cevap anahtarı doğru mu, açıklama dayanak maddeyle
+            örtüşüyor mu, madde metni Anayasa&apos;daki haliyle aynı mı?
+          </Text>
+        )}
 
         <Group gap="sm">
-          {item.status === 'draft' ? (
+          {question.status === 'draft' && (
             <Button
-              disabled={mismatch || busy}
+              disabled={isOwn || busy}
               loading={approve.isPending}
-              onClick={() => approve.mutate(item.id)}
+              onClick={() => approve.mutate({ id: question.id })}
             >
               Onayla
             </Button>
-          ) : (
+          )}
+          {question.status === 'approved' && (
             <Button
               disabled={busy}
               loading={publish.isPending}
-              onClick={() => publish.mutate(item.id)}
+              onClick={() => publish.mutate({ id: question.id })}
             >
               Yayınla
             </Button>
           )}
-          {mismatch && (
-            <Button
-              variant="default"
-              disabled={busy}
-              loading={fixCitation.isPending}
-              onClick={() => fixCitation.mutate(item.id)}
-            >
-              Atfı m. {item.citation.article} olarak düzelt
+          <LinkButton href={`/admin/questions/${question.id}/edit`} variant="default">
+            Düzenle
+          </LinkButton>
+          {(question.status === 'draft' || question.status === 'approved') && (
+            <Button variant="default" c="red" disabled={busy} onClick={rejectModal.open}>
+              Reddet
             </Button>
           )}
-          <Button
-            variant="default"
-            c="red"
-            disabled={busy}
-            loading={reject.isPending}
-            onClick={() => reject.mutate(item.id)}
-          >
-            Reddet
-          </Button>
         </Group>
 
         <Stack gap={2} fz="xs" c="dimmed">
-          <span>Üretildi: ai-service · RAG ile dayanak madde getirildi · {item.createdAgo}</span>
-          {item.approvedBy && <span>Onaylayan: {item.approvedBy} (örnek)</span>}
+          <span>Yazan: {question.createdBy.name}</span>
+          {question.approvedBy && <span>Onaylayan: {question.approvedBy.name}</span>}
         </Stack>
       </Stack>
+
+      <Modal opened={rejectOpen} onClose={rejectModal.close} title="Soruyu reddet" centered>
+        <Stack gap="md">
+          <Textarea
+            label="Sebep"
+            description="Yazar bu notu görecek ve soruyu düzeltip tekrar gönderebilecek."
+            placeholder="Örn. B şıkkı da doğru okunabilir; m. 13'ün ikinci cümlesi eksik alıntılanmış."
+            autosize
+            minRows={3}
+            value={reason}
+            onChange={(event) => setReason(event.currentTarget.value)}
+          />
+          <Group justify="flex-end" gap="sm">
+            <Button variant="default" onClick={rejectModal.close}>
+              Vazgeç
+            </Button>
+            <Button
+              color="red"
+              loading={reject.isPending}
+              disabled={reason.trim().length < 5}
+              onClick={() =>
+                reject.mutate(
+                  { id: question.id, reason },
+                  {
+                    onSuccess: () => {
+                      rejectModal.close();
+                      setReason('');
+                    },
+                  },
+                )
+              }
+            >
+              Reddet
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Paper>
   );
 }

@@ -1,29 +1,16 @@
 import { Badge } from '@mantine/core';
+import type { QuestionStatus } from '@hmgs/contracts';
 
 /** Editorial workflow: taslak → onaylı → yayında. Nothing reaches students before 'published'. */
-export type QuestionStatus = 'draft' | 'approved' | 'published';
-
-const STATUS: Record<QuestionStatus, { label: string; color: string }> = {
+export const STATUS_META: Record<QuestionStatus, { label: string; color: string }> = {
   draft: { label: 'Taslak', color: 'gray' },
   approved: { label: 'Onaylı', color: 'navy' },
   published: { label: 'Yayında', color: 'green' },
+  rejected: { label: 'Reddedildi', color: 'red' },
 };
 
-interface Props {
-  status: QuestionStatus;
-  /** Source check failed: the explanation cites a different article than the retrieved one */
-  flagged?: boolean;
-}
-
-export function QuestionStatusBadge({ status, flagged = false }: Props) {
-  if (flagged) {
-    return (
-      <Badge color="yellow" variant="light">
-        Kaynak uyuşmazlığı
-      </Badge>
-    );
-  }
-  const { label, color } = STATUS[status];
+export function QuestionStatusBadge({ status }: { status: QuestionStatus }) {
+  const { label, color } = STATUS_META[status];
   return (
     <Badge color={color} variant="light">
       {label}

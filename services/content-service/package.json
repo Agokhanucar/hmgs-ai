@@ -12,7 +12,9 @@
     "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:seed": "prisma db seed"
   },
   "dependencies": {
     "@hmgs/contracts": "workspace:*",
@@ -33,6 +35,7 @@
     "@nestjs/schematics": "^12.0.10",
     "@types/node": "^24.19.2",
     "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.0.5"
   }

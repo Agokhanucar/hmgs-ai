@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Service-to-service events (fire-and-forget, published with `emit`).
  * Convention: `<entity>.<past-tense-verb>` and a versioned payload schema.
- * Payload schemas below are drafts; they will be finalized with their features.
+ * answer.submitted is final (v1); question.approved is still a draft.
  */
 export const EVENTS = {
   answerSubmitted: 'answer.submitted',
@@ -18,10 +18,13 @@ const eventEnvelope = z.object({
   version: z.literal(1),
 });
 
+/** Published by content-service after it checks a student's answer. */
 export const answerSubmittedSchema = eventEnvelope.extend({
   userId: z.uuid(),
   questionId: z.uuid(),
+  subjectSlug: z.string(),
   topicId: z.uuid(),
+  selectedKey: z.string(),
   isCorrect: z.boolean(),
 });
 export type AnswerSubmittedEvent = z.infer<typeof answerSubmittedSchema>;
