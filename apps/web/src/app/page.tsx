@@ -42,7 +42,7 @@ export default function HomePage() {
       </Container>
 
       <Text fz={11} c="dimmed" className={classes.credit}>
-        Görsel: Justitia, Bern Adalet Çeşmesi (Hans Gieng, 1543).{' '}
+        Görsel: Justitia, Bern Adalet Çeşmesi (Hans Gieng, 1543). Fotoğraf: Sandstein,{' '}
         <Anchor
           href="https://commons.wikimedia.org/wiki/File:Berner_Iustitia.jpg"
           target="_blank"
