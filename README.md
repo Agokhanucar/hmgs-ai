@@ -7,7 +7,24 @@ Mikroservis mimarisi: Next.js arayüz → NestJS API gateway → NATS üzerinden
 (auth, content, ai, progress), her biri kendi veritabanıyla. Ayrıntılar: [CLAUDE.md](CLAUDE.md),
 mimari kararlar: [docs/adr](docs/adr/README.md).
 
-> Durum: iskelet. Tüm uygulamalar ayağa kalkıyor ve `/health` sunuyor; özellikler henüz yazılmadı.
+## Durum
+
+Aktif geliştirme aşamasında. İlk hukuk dalı Anayasa Hukuku.
+
+**Çalışanlar**
+
+- E-posta/şifre ile giriş; JWT'ler httpOnly çerezlerde, süresi dolunca otomatik yenileme
+- Rol tabanlı yetkilendirme (öğrenci / editör / admin); gateway'de her route varsayılan olarak korumalı
+- Soru bankası ve editör onay akışı: `taslak → onaylı → yayında`, ret sebebi zorunlu, **dört göz** ilkesi
+  (soruyu yazan kişi kendi sorusunu onaylayamaz)
+- Her soruda en az bir dayanak kanun maddesi (madde no + aynen alıntı) zorunlu
+- Soru çözme: cevap anahtarı tarayıcıya hiç gitmez, cevap sunucuda kontrol edilir ve `answer.submitted` olayı yayınlanır
+- Gateway, rate limit, servis sağlık kontrolleri; servisler arası sözleşmeler zod ile, birim testleri Vitest ile
+
+**Sırada**
+
+- ai-service: pgvector ile RAG, kanun maddesine dayalı ve kaynaklı açıklamalar
+- progress-service: cevap istatistikleri ve zayıf konu analizi (öğrenci paneli şimdilik örnek veriyle çalışıyor)
 
 ## Gereksinimler
 
@@ -101,7 +118,7 @@ Gateway health, bir servis ya da NATS erişilemezse `503` döner ve hangisinin d
 
 ```
 apps/web               Next.js 16 + Mantine 9 + TanStack Query (admin paneli /admin altında)
-apps/api-gateway       NestJS 12 — tek giriş noktası, rate limit, (yakında) JWT doğrulama
+apps/api-gateway       NestJS 12 — tek giriş noktası, JWT doğrulama, rate limit
 services/auth-service      kullanıcılar, JWT, roller
 services/content-service   konular, sorular, denemeler, onay akışı
 services/ai-service        RAG (pgvector), soru üretimi, açıklamalar (Claude API)
@@ -113,4 +130,4 @@ infra/                 docker init betikleri
 
 ## Lisans
 
-Tüm hakları saklıdır. Bu depo özeldir; kod izinsiz kullanılamaz, kopyalanamaz veya dağıtılamaz. Ayrıntılar: [LICENSE](LICENSE).
+Tüm hakları saklıdır. Kod incelenmek üzere herkese açıktır, ancak izinsiz kullanılamaz, kopyalanamaz veya dağıtılamaz. Ayrıntılar: [LICENSE](LICENSE).
